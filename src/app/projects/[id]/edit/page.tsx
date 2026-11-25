@@ -1,4 +1,6 @@
-import { notFound } from "next/navigation";
+import { auth } from "@/auth";
+import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import ProjectEditForm from "@/components/project/edit-form";
 import { getBaseUrl } from "@/utils/base-url.util";
@@ -10,6 +12,13 @@ type EditProjectPageProps = {
 export default async function EditProjectPage({
   params,
 }: EditProjectPageProps) {
+  await connection();
+  const session = await auth();
+
+  if (!session?.user) {
+    redirect("/login");
+  }
+
   const { id } = await params;
   const endpointUrl: string = `${await getBaseUrl()}/api/projects/${id}`;
   const response = await fetch(endpointUrl);

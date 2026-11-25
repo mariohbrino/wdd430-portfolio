@@ -1,4 +1,7 @@
+import { auth } from "@/auth";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import Pagination from "@/components/pagination";
@@ -16,6 +19,13 @@ interface PageProps {
 }
 
 const ListProjects = async ({ searchParams }: PageProps) => {
+  await connection();
+  const session = await auth();
+
+  if (!session?.user) {
+    redirect("/login");
+  }
+
   const validated = projectQuerySchema.safeParse(await searchParams);
 
   const endpointWithParams = new URL(`${await getBaseUrl()}/api/projects`);

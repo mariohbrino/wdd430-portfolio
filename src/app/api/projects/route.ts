@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { getProjects } from "@/modals/projects.modal";
+import { getProjects } from "@/models/projects.model";
 import { database } from "@/services/database.service";
 import { projectQuerySchema } from "@/validations/project.validate";
 

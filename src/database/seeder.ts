@@ -1,5 +1,6 @@
 import "dotenv/config";
 
+import argon2 from "argon2";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { reset } from "drizzle-seed";
 import { Pool } from "pg";
@@ -35,6 +36,14 @@ const projects: Omit<Project, "id" | "createdAt" | "updatedAt">[] = [
   },
 ];
 
+const user = async () => {
+  return {
+    name: "Mario Brino",
+    email: "mariobrino@gmail.com",
+    password: await argon2.hash("password"),
+  };
+};
+
 const main = async () => {
   const config = loadDatabaseConfig();
 
@@ -54,6 +63,7 @@ const main = async () => {
 
   // Seed the database
   await db.insert(schemas.projects).values(projects);
+  await db.insert(schemas.users).values(await user());
 };
 
 main()

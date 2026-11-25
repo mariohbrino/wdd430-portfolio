@@ -4,20 +4,29 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { auth } from "@/auth";
 import {
   createProject,
   removeProjectById,
   updateProjectById,
-} from "@/modals/projects.modal";
+} from "@/models/projects.model";
 import { database } from "@/services/database.service";
 import type { ProjectState } from "@/types/project.type";
 import { projectIdSchema } from "@/validations/project-id.validate";
 import { projectSchema } from "@/validations/project.validate";
 
+async function requireOwnerSession() {
+  const session = await auth();
+  if (!session?.user) throw new Error("Not authenticated");
+  return session;
+}
+
 export async function create(
   _prevState: ProjectState,
   formData: FormData,
 ): Promise<ProjectState> {
+  await requireOwnerSession();
+
   const values = {
     type: formData.get("type")?.toString() ?? "",
     title: formData.get("title")?.toString() ?? "",
@@ -53,6 +62,8 @@ export async function update(
   projectId: number,
   formData: FormData,
 ): Promise<ProjectState> {
+  await requireOwnerSession();
+
   const values = {
     type: formData.get("type")?.toString() ?? "",
     title: formData.get("title")?.toString() ?? "",
@@ -91,6 +102,8 @@ export async function update(
 }
 
 export async function remove(projectId: number): Promise<void> {
+  await requireOwnerSession();
+
   const validated = await projectIdSchema.safeParseAsync(projectId);
   if (!validated.success) {
     throw new Error("Invalid project ID");

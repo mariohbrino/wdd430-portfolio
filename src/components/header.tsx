@@ -1,7 +1,48 @@
-"use client";
-
 import NavLink from "@/components/nav-link";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { connection } from "next/server";
+import { Suspense } from "react";
+
+import { AuthControls } from "@/components/auth-controls";
+
+const NavItem = async ({
+  href,
+  label,
+  requireAuth,
+}: {
+  href: string;
+  label: string;
+  requireAuth: boolean;
+}) => {
+  if (requireAuth) {
+    await connection();
+    const { auth } = await import("@/auth");
+    const session = await auth();
+
+    if (!session) {
+      return null;
+    }
+  }
+
+  return (
+    <li key={href}>
+      <NavLink
+        href={href}
+        activeStyle="font-bold"
+        className="text-black hover:text-gray-600 dark:text-white dark:hover:text-gray-200"
+      >
+        {label}
+      </NavLink>
+    </li>
+  );
+};
+
+const navMenu = [
+  { href: "/", label: "Home", requireAuth: false },
+  { href: "/projects", label: "Projects", requireAuth: true },
+  { href: "/about", label: "About", requireAuth: false },
+  { href: "/contact", label: "Contact", requireAuth: false },
+];
 
 export default function Header() {
   return (
@@ -13,45 +54,24 @@ export default function Header() {
         <div className="flex items-center space-x-4">
           <nav className="space-x-4">
             <ul className="flex space-x-4">
-              <li>
-                <NavLink
-                  href="/"
-                  activeStyle="font-bold"
-                  className="text-black hover:text-gray-600 dark:text-white dark:hover:text-gray-200"
+              {navMenu.map(({ href, label, requireAuth }) => (
+                <Suspense
+                  key={href}
+                  fallback={null}
                 >
-                  Home
-                </NavLink>
-              </li>
-              <li>
-                <NavLink
-                  href="/projects"
-                  activeStyle="font-bold"
-                  className="text-black hover:text-gray-600 dark:text-white dark:hover:text-gray-200"
-                >
-                  Projects
-                </NavLink>
-              </li>
-              <li>
-                <NavLink
-                  href="/about"
-                  activeStyle="font-bold"
-                  className="text-black hover:text-gray-600 dark:text-white dark:hover:text-gray-200"
-                >
-                  About
-                </NavLink>
-              </li>
-              <li>
-                <NavLink
-                  href="/contact"
-                  activeStyle="font-bold"
-                  className="text-black hover:text-gray-600 dark:text-white dark:hover:text-gray-200"
-                >
-                  Contact
-                </NavLink>
-              </li>
+                  <NavItem
+                    href={href}
+                    label={label}
+                    requireAuth={requireAuth}
+                  />
+                </Suspense>
+              ))}
             </ul>
           </nav>
           <ThemeToggle />
+          <Suspense fallback={<span role="status">Loading...</span>}>
+            <AuthControls />
+          </Suspense>
         </div>
       </div>
     </header>

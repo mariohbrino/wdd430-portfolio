@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { getProjectById } from "@/modals/projects.modal";
+import { getProjectById } from "@/models/projects.model";
 import { database } from "@/services/database.service";
 
 export const projectIdSchema = z.coerce
